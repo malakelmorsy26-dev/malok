@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سجل النتائج – إدارة نتائج الطلاب</title>
+  <meta name="description" content="تطبيق لإدارة سجلات الطلاب ودرجاتهم والحضور وحساب المعدلات ودرجات الرأفة.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- الشريط الجانبي: التنقل بين الأقسام -->
+    <aside class="rail">
+      <div class="brand">
+        <p class="brand-title">سجل النتائج</p>
+        <p class="brand-sub">إدارة نتائج الطلاب</p>
+      </div>
+      <nav class="rail-nav" aria-label="الأقسام">
+        <button type="button" class="rail-link is-active" data-view="records" aria-current="page">سجل الطلاب</button>
+        <button type="button" class="rail-link" data-view="form">تسجيل طالب</button>
+        <button type="button" class="rail-link" data-view="report">تقرير النتائج</button>
+      </nav>
+      <p class="rail-foot">تُحفظ البيانات داخل هذا المتصفح فقط.</p>
+    </aside>
+
+    <main class="main">
+
+      <!-- ١) سجل الطلاب -->
+      <section id="view-records" class="view" aria-labelledby="recordsTitle">
+        <header class="page-head">
+          <div class="page-title">
+            <h1 id="recordsTitle">سجل الطلاب</h1>
+            <p>نتائج كل طالب بعد احتساب درجات الرأفة.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-primary" id="newStudentButton">تسجيل طالب جديد</button>
+          </div>
+        </header>
+
+        <div class="strip" id="summaryStrip" aria-label="ملخص السجل"></div>
+
+        <div class="toolbar" role="search">
+          <input type="search" id="searchInput" class="input" placeholder="ابحث بالاسم أو رقم الطالب" aria-label="بحث في السجل" autocomplete="off">
+          <select id="statusFilter" class="input" aria-label="تصفية حسب الحالة">
+            <option value="all">كل الحالات</option>
+          </select>
+          <select id="sortSelect" class="input" aria-label="ترتيب القائمة">
+            <option value="name">الترتيب: الاسم</option>
+            <option value="average">الترتيب: الأعلى معدلاً</option>
+            <option value="id">الترتيب: رقم الطالب</option>
+          </select>
+        </div>
+        <p class="result-count" id="resultCount" aria-live="polite"></p>
+
+        <div class="table-wrap" id="tableWrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th scope="col">الطالب</th>
+                <th scope="col">رقم الطالب</th>
+                <th scope="col">المعدل</th>
+                <th scope="col">الحضور</th>
+                <th scope="col">الحالة</th>
+                <th scope="col">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="studentsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty" id="emptyState" hidden>
+          <p id="emptyMessage"></p>
+          <button type="button" class="btn" id="sampleButton">تحميل بيانات تجريبية</button>
+        </div>
+      </section>
+
+      <!-- ٢) نموذج التسجيل والتعديل -->
+      <section id="view-form" class="view" aria-labelledby="formTitle" hidden>
+        <header class="page-head">
+          <div class="page-title">
+            <h1 id="formTitle">تسجيل طالب جديد</h1>
+            <p>أدخل بيانات الطالب ودرجاته وعدد الحصص التي حضرها.</p>
+          </div>
+        </header>
+
+        <div class="form-layout">
+          <form id="studentForm" novalidate>
+            <fieldset class="form-block">
+              <legend>بيانات الطالب</legend>
+              <div class="fields-row">
+                <div class="field">
+                  <label for="field-id">رقم الطالب</label>
+                  <input class="input" id="field-id" type="text" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="error-id">
+                  <p class="field-error" id="error-id"></p>
+                </div>
+                <div class="field field-wide">
+                  <label for="field-name">اسم الطالب</label>
+                  <input class="input" id="field-name" type="text" maxlength="60" autocomplete="off" aria-describedby="error-name">
+                  <p class="field-error" id="error-name"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-block">
+              <legend>الدرجات (من <span id="maxGradeHint"></span>)</legend>
+              <div class="grades-grid" id="gradeFields"></div>
+            </fieldset>
+
+            <fieldset class="form-block">
+              <legend>الحضور</legend>
+              <div class="fields-row fields-row-single">
+                <div class="field">
+                  <label for="field-attended">الحصص التي حضرها (من <span id="totalSessionsHint"></span>)</label>
+                  <input class="input" id="field-attended" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="error-attended">
+                  <p class="field-error" id="error-attended"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="submitButton">إضافة الطالب</button>
+              <button type="button" class="btn" id="cancelFormButton">إلغاء</button>
+            </div>
+          </form>
+
+          <aside class="rules-note" aria-labelledby="rulesTitle">
+            <h2 id="rulesTitle">قواعد الحساب</h2>
+            <ul id="rulesList"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ٣) تفاصيل الطالب -->
+      <section id="view-details" class="view" aria-label="تفاصيل الطالب" hidden>
+        <p class="back-row no-print">
+          <button type="button" class="btn-text" id="backButton">العودة إلى السجل</button>
+        </p>
+        <div id="detailsContent"></div>
+      </section>
+
+      <!-- ٤) التقرير -->
+      <section id="view-report" class="view" aria-labelledby="reportTitle" hidden>
+        <header class="page-head">
+          <div class="page-title">
+            <h1 id="reportTitle">تقرير النتائج</h1>
+            <p id="reportDate"></p>
+          </div>
+          <div class="page-actions no-print">
+            <button type="button" class="btn" id="printReportButton">طباعة التقرير</button>
+          </div>
+        </header>
+        <div id="reportContent"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <dialog id="deleteDialog" class="dialog" aria-labelledby="deleteTitle">
+    <form method="dialog">
+      <h2 id="deleteTitle">حذف الطالب؟</h2>
+      <p id="deleteMessage"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="confirm" class="btn btn-danger">حذف الطالب</button>
+        <button type="submit" value="cancel" class="btn">إلغاء</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

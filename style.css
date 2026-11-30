@@ -1,0 +1,863 @@
+/* ==========================================================
+   سجل النتائج
+   فكرة التصميم: ورقة امتحان يصحّحها مدرّس بقلم أحمر.
+   - هامش أحمر على العناوين (مثل هامش كراسة الامتحان)
+   - خطوط الجدول الزرقاء الباهتة كخطوط الورق المسطّر
+   - درجات الرأفة تظهر كعلامة حمراء مدوّرة بجانب الدرجة
+   ========================================================== */
+
+:root {
+  --ink: #1b2b4b;
+  --ink-soft: #4a5a75;
+  --paper: #f3f5f9;
+  --sheet: #ffffff;
+  --rule: #d6deea;
+  --line-strong: #a3b1c6;
+  --blue: #2d5ba6;
+
+  --red-pen: #b3261e;
+  --red-bg: #fcebe9;
+  --green: #2a7a52;
+  --green-bg: #e5f3eb;
+  --amber: #86570a;
+  --amber-bg: #fff2d6;
+  --slate: #46526a;
+  --slate-bg: #e6eaf1;
+
+  --font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --radius: 4px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+h1, h2, p, ul, dl, dd {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- الهيكل العام ---------- */
+.app {
+  display: grid;
+  grid-template-columns: 208px 1fr;
+  min-height: 100vh;
+}
+
+.main {
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: 32px 40px 64px;
+  min-width: 0;
+}
+
+/* ---------- الشريط الجانبي ---------- */
+.rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+  color: #fff;
+  padding: 24px 0;
+}
+
+.brand {
+  padding: 0 20px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.brand-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.brand-sub {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+
+.rail-link {
+  min-height: 46px;
+  padding: 8px 20px;
+  background: none;
+  border: 0;
+  border-inline-start: 4px solid transparent;
+  color: #fff;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.rail-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.rail-link.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  border-inline-start-color: #fff;
+  font-weight: 600;
+}
+
+.rail-foot {
+  margin-top: auto;
+  padding: 0 20px;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+/* ---------- رأس الصفحة ---------- */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  border-inline-start: 4px solid var(--red-pen);
+  padding-inline-start: 14px;
+}
+
+.page-title h1 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.page-title p {
+  color: var(--ink-soft);
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+/* ---------- الأزرار والحقول ---------- */
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--sheet);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.btn:hover {
+  background: var(--slate-bg);
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #2a3f69;
+}
+
+.btn-danger {
+  border-color: var(--red-pen);
+  color: var(--red-pen);
+}
+
+.btn-danger:hover {
+  background: var(--red-bg);
+}
+
+.btn-text {
+  min-height: 40px;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  color: var(--blue);
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn-text:hover {
+  text-decoration: underline;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--sheet);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font: inherit;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--red-pen);
+  background: var(--red-bg);
+}
+
+.field-error {
+  min-height: 0;
+  color: var(--red-pen);
+  font-size: 0.88rem;
+}
+
+/* ---------- شريط الملخص ---------- */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-bottom: 24px;
+  border-top: 3px solid var(--ink);
+}
+
+.strip > div {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--rule);
+  border-inline-start: 1px solid var(--rule);
+}
+
+.strip > div:first-child {
+  border-inline-start-color: transparent;
+}
+
+.strip-label {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.strip-value {
+  font-size: 1.5rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.strip-note {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- أدوات البحث ---------- */
+.toolbar {
+  display: grid;
+  grid-template-columns: 1fr 190px 210px;
+  gap: 12px;
+}
+
+.result-count {
+  min-height: 1.7em;
+  margin: 8px 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+/* ---------- الجداول ---------- */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 11px 16px;
+  text-align: start;
+  border-bottom: 1px solid var(--rule);
+}
+
+thead th {
+  border-bottom: 2px solid var(--ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+tbody th {
+  font-weight: 600;
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+tbody tr:hover {
+  background: #f8fafc;
+}
+
+.cell-actions {
+  white-space: nowrap;
+}
+
+/* ---------- الحالات والعلامات ---------- */
+.badge {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: var(--radius);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-pass { background: var(--green-bg); color: var(--green); }
+.badge-mercy { background: var(--amber-bg); color: var(--amber); }
+.badge-fail { background: var(--red-bg); color: var(--red-pen); }
+.badge-barred { background: var(--slate-bg); color: var(--slate); }
+
+/* علامة المدرّس: درجات الرأفة */
+.pen {
+  display: inline-block;
+  min-width: 2em;
+  padding: 0 7px;
+  border: 1.5px solid var(--red-pen);
+  border-radius: 999px;
+  color: var(--red-pen);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  direction: ltr; /* حتى تظهر العلامة +2 وليس 2+ داخل صفحة RTL */
+  unicode-bidi: isolate;
+}
+
+.is-failing {
+  color: var(--red-pen);
+  font-weight: 700;
+}
+
+.empty,
+.empty-inline {
+  padding: 32px 16px;
+  text-align: center;
+  background: var(--sheet);
+  border: 1px dashed var(--line-strong);
+  color: var(--ink-soft);
+}
+
+.empty .btn {
+  margin-top: 12px;
+}
+
+/* ---------- نموذج التسجيل ---------- */
+.form-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 28px;
+  align-items: start;
+}
+
+.form-block {
+  margin: 0 0 20px;
+  padding: 16px 20px 20px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+}
+
+.form-block legend {
+  padding: 0 8px;
+  font-weight: 700;
+}
+
+.fields-row {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 16px;
+}
+
+.field label,
+.grade-cell label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.grades-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 14px 14px;
+}
+
+.fields-row-single {
+  grid-template-columns: minmax(0, 260px);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rules-note {
+  padding: 16px 18px;
+  background: #fbfcfe;
+  border: 1px solid var(--rule);
+  border-inline-start: 4px solid var(--blue);
+  font-size: 0.92rem;
+}
+
+.rules-note h2 {
+  margin-bottom: 8px;
+  font-size: 1.05rem;
+}
+
+.rules-note ul {
+  padding-inline-start: 18px;
+}
+
+.rules-note li + li {
+  margin-top: 8px;
+}
+
+/* ---------- تفاصيل الطالب (ورقة النتيجة) ---------- */
+.back-row {
+  margin-bottom: 12px;
+}
+
+.sheet {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--ink);
+}
+
+.sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sheet-head h1 {
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+.sheet-body {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 24px;
+  padding: 20px 24px;
+}
+
+.subjects-table th,
+.subjects-table td {
+  padding: 10px 12px;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+}
+
+.figures dt {
+  color: var(--ink-soft);
+}
+
+.figures dd {
+  font-weight: 700;
+  text-align: end;
+}
+
+.meter-caption {
+  margin-top: 16px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.meter {
+  position: relative;
+  height: 12px;
+  margin-top: 6px;
+  background: var(--slate-bg);
+}
+
+.meter-fill {
+  height: 100%;
+}
+
+/* خط يوضح الحد الأدنى للحضور */
+.meter-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--ink);
+}
+
+.verdict {
+  margin: 0 24px 20px;
+  padding: 10px 14px;
+  border-inline-start: 4px solid var(--line-strong);
+  background: var(--paper);
+}
+
+.verdict-pass { border-color: var(--green); }
+.verdict-mercy { border-color: var(--amber); }
+.verdict-fail { border-color: var(--red-pen); }
+.verdict-barred { border-color: var(--slate); }
+
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- التقرير ---------- */
+.report-section {
+  margin-top: 28px;
+}
+
+.report-section h2 {
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 1.15rem;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 90px;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+}
+
+.bar-track {
+  height: 14px;
+  background: var(--slate-bg);
+}
+
+.bar-fill {
+  height: 100%;
+}
+
+.fill-pass { background: var(--green); }
+.fill-mercy { background: #c98a12; }
+.fill-fail { background: var(--red-pen); }
+.fill-barred { background: var(--slate); }
+.fill-blue { background: var(--blue); }
+
+.bar-value {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+}
+
+.follow-list {
+  list-style: none;
+  padding: 0;
+}
+
+.follow-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ---------- نافذة الحذف والتنبيه ---------- */
+.dialog {
+  max-width: 420px;
+  padding: 24px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.dialog::backdrop {
+  background: rgba(27, 43, 75, 0.45);
+}
+
+.dialog h2 {
+  margin-bottom: 8px;
+  font-size: 1.2rem;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.toast {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: 24px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  padding: 10px 20px;
+  background: var(--ink);
+  border-radius: var(--radius);
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* ---------- لوحي ---------- */
+@media (max-width: 1000px) {
+  .main {
+    padding: 28px 24px 56px;
+  }
+
+  .form-layout,
+  .sheet-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- جوال: الشريط الجانبي يصبح شريطاً علوياً ---------- */
+@media (max-width: 800px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  .rail {
+    z-index: 5;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+  }
+
+  .brand {
+    padding: 0 16px;
+    border-bottom: 0;
+  }
+
+  .brand-sub,
+  .rail-foot {
+    display: none;
+  }
+
+  .rail-nav {
+    flex: 1;
+    flex-direction: row;
+    margin: 0;
+  }
+
+  .rail-link {
+    flex: 1;
+    min-height: 52px;
+    padding: 8px 4px;
+    border-inline-start: 0;
+    border-bottom: 4px solid transparent;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  .rail-link.is-active {
+    border-bottom-color: #fff;
+  }
+
+  .toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .toolbar input[type="search"] {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- جوال: الجدول يصبح بطاقات صفوف ---------- */
+@media (max-width: 700px) {
+  .main {
+    padding: 20px 14px 48px;
+  }
+
+  .page-title h1 {
+    font-size: 1.4rem;
+  }
+
+  .records-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .records-table,
+  .records-table tbody,
+  .records-table tr,
+  .records-table th,
+  .records-table td {
+    display: block;
+  }
+
+  .records-table tr {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .records-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .records-table th,
+  .records-table td {
+    padding: 4px 0;
+    border: 0;
+  }
+
+  .records-table .cell-name {
+    font-size: 1.05rem;
+  }
+
+  .records-table td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .records-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--ink-soft);
+  }
+
+  .records-table .cell-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--rule);
+  }
+
+  .records-table .cell-actions .btn-text {
+    flex: 1;
+    min-height: 44px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+
+  .fields-row {
+    grid-template-columns: 1fr;
+  }
+
+  .bar-row {
+    grid-template-columns: 96px 1fr 76px;
+    gap: 8px;
+    font-size: 0.9rem;
+  }
+
+  .sheet-head,
+  .sheet-body {
+    padding-inline: 16px;
+  }
+
+  .verdict {
+    margin-inline: 16px;
+  }
+
+  .sheet-actions {
+    padding-inline: 16px;
+  }
+
+  .sheet-actions .btn,
+  .form-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .ranking-table th,
+  .ranking-table td {
+    padding: 9px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand {
+    display: none;
+  }
+
+  .toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .grades-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- الطباعة ---------- */
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .rail,
+  .no-print {
+    display: none !important;
+  }
+
+  .app {
+    display: block;
+  }
+
+  .main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .sheet,
+  .table-wrap,
+  .strip {
+    break-inside: avoid;
+  }
+}
